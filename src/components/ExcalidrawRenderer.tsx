@@ -181,25 +181,80 @@ export function ExcalidrawRenderer({ elements, width = 500, height = 400, classN
 }
 
 export function extractExcalidrawFromText(text: string): ExcalidrawElement[] | null {
-  try {
-    // Look for Excalidraw JSON array in the text
-    const jsonMatch = text.match(/\[{[^\[\]]*"type"[^\[\]]*}[^\[\]]*\]/);
-    if (!jsonMatch) return null;
+  if (!text || typeof text !== 'string') return null;
 
-    const parsed = JSON.parse(jsonMatch[0]);
-    if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].type) {
-      return parsed as ExcalidrawElement[];
+  try {
+    // Find the opening bracket of the JSON array
+    const startIdx = text.lastIndexOf('[');
+    if (startIdx === -1) return null;
+
+    // Find matching closing bracket with bracket counting
+    let depth = 0;
+    let endIdx = -1;
+
+    for (let i = startIdx; i < text.length; i++) {
+      if (text[i] === '[') depth++;
+      else if (text[i] === ']') {
+        depth--;
+        if (depth === 0) {
+          endIdx = i;
+          break;
+        }
+      }
     }
+
+    if (endIdx === -1) return null;
+
+    // Extract and parse the JSON
+    const jsonStr = text.substring(startIdx, endIdx + 1);
+    const parsed = JSON.parse(jsonStr);
+
+    // Validate it's an array of elements with type property
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      const allHaveType = parsed.every((elem: any) => elem && typeof elem === 'object' && elem.type);
+      if (allHaveType) {
+        return parsed as ExcalidrawElement[];
+      }
+    }
+
     return null;
   } catch (error) {
-    console.error('Failed to extract Excalidraw elements:', error);
     return null;
   }
 }
 
 export function removeExcalidrawFromText(text: string): string {
-  // Remove Excalidraw JSON array from text
-  return text.replace(/\[{[^\[\]]*"type"[^\[\]]*}[^\[\]]*\]/g, '').trim();
+  if (!text || typeof text !== 'string') return '';
+
+  // Find the last opening bracket
+  const startIdx = text.lastIndexOf('[');
+  if (startIdx === -1) return text.trim();
+
+  // Check if this looks like a JSON array (contains "type")
+  const potentialJson = text.substring(startIdx);
+  if (!potentialJson.includes('"type"')) {
+    return text.trim();
+  }
+
+  // Find matching closing bracket
+  let depth = 0;
+  let endIdx = -1;
+
+  for (let i = startIdx; i < text.length; i++) {
+    if (text[i] === '[') depth++;
+    else if (text[i] === ']') {
+      depth--;
+      if (depth === 0) {
+        endIdx = i;
+        break;
+      }
+    }
+  }
+
+  if (endIdx === -1) return text.trim();
+
+  // Remove the JSON and trim
+  return (text.substring(0, startIdx) + text.substring(endIdx + 1)).trim();
 }
 
 export function splitTextAndDiagram(text: string): {

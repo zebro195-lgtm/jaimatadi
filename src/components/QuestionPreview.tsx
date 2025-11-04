@@ -401,11 +401,11 @@ export function QuestionPreview({ question, index, onDelete, onImageUpload, show
 
                 {renderMathContent(text)}
 
-                {diagram && (
+                {diagram && diagram.length > 0 && (
 
-                  <div className="mt-4">
+                  <div className="mt-4 bg-gray-50 p-3 rounded border border-gray-200">
 
-                    <ExcalidrawRenderer elements={diagram} width={600} height={400} />
+                    <ExcalidrawRenderer elements={diagram} width={500} height={350} className="w-full" />
 
                   </div>
 
@@ -507,11 +507,11 @@ export function QuestionPreview({ question, index, onDelete, onImageUpload, show
 
                       {renderMathContent(text)}
 
-                      {diagram && (
+                      {diagram && diagram.length > 0 && (
 
-                        <div className="mt-2">
+                        <div className="mt-3 bg-gray-50 p-2 rounded border border-gray-200">
 
-                          <ExcalidrawRenderer elements={diagram} width={250} height={200} />
+                          <ExcalidrawRenderer elements={diagram} width={200} height={150} className="w-full" />
 
                         </div>
 
@@ -577,11 +577,11 @@ export function QuestionPreview({ question, index, onDelete, onImageUpload, show
 
                       {renderMathContent(text)}
 
-                      {diagram && (
+                      {diagram && diagram.length > 0 && (
 
-                        <div className="mt-4">
+                        <div className="mt-4 bg-white p-3 rounded border border-blue-200">
 
-                          <ExcalidrawRenderer elements={diagram} width={500} height={350} />
+                          <ExcalidrawRenderer elements={diagram} width={450} height={300} className="w-full" />
 
                         </div>
 

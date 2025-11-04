@@ -672,24 +672,32 @@ IMPORTANT - What to Extract:
 ✅ DO Extract: Question statement, options (A, B, C, D), question number
 ❌ DO NOT Extract: Answers, solutions, explanations, answer keys
 
-For Images/Diagrams in Questions:
-CRITICAL: If the question contains diagrams, you MUST generate and embed them as Excalidraw JSON format directly into the \`question_statement\`.
-DO NOT use separate fields like \`has_image\` or \`image_description\`; they are not supported. If no diagram exists, do not include any Excalidraw JSON.
+For Diagrams in Questions (CRITICAL):
+MANDATORY: Analyze every question carefully. If the question involves ANY visual element - graphs, trees, geometric shapes, circuits, bar charts, coordinate systems, or spatial relationships - you MUST generate an Excalidraw diagram.
 
-Excalidraw Format Rules:
-1. Insert Excalidraw JSON directly in question_statement, options, or solution text
-2. Format: [{"x": 100, "y": 100, "type": "rectangle", "width": 50, "height": 30, "strokeColor": "#000000", "backgroundColor": "#e0f2fe"}, ...]
-3. Available types: "rectangle", "ellipse", "line", "arrow", "text"
-4. For each element specify: x, y, type, and type-specific properties
-5. Example tree diagram: [{"x": 250, "y": 50, "type": "ellipse", "width": 40, "height": 40, "strokeColor": "#000000", "backgroundColor": "#e0f2fe"}, {"x": 260, "y": 90, "type": "line", "points": [[0, 0], [-60, 40]], "strokeColor": "#000000"}, {"x": 180, "y": 130, "type": "ellipse", "width": 40, "height": 40, "strokeColor": "#000000", "backgroundColor": "#e0f2fe"}]
+Excalidraw JSON Format (EXACT):
+1. Append diagram JSON directly after the question text in question_statement, options, or solution
+2. Format (single line, no breaks): [{"x": 100, "y": 100, "type": "rectangle", "width": 50, "height": 30, "strokeColor": "#000000", "backgroundColor": "#e0f2fe"}, {"x": 150, "y": 100, "type": "text", "text": "Label", "fontSize": 14}]
+3. Available types with properties:
+   - rectangle: x, y, width, height, strokeColor, backgroundColor, strokeWidth
+   - ellipse: x, y, width, height, strokeColor, backgroundColor, strokeWidth
+   - line: x, y, points (array of [dx, dy]), strokeColor, strokeWidth
+   - arrow: x, y, points (array of [dx, dy]), strokeColor, strokeWidth
+   - text: x, y, text, fontSize, fontFamily (1=Arial, 2=Courier, 3=Georgia), strokeColor
+4. IMPORTANT: Points are RELATIVE to x,y position. Example: arrow from (10,10) with point [30,40] ends at (40,50)
 
-When to use Excalidraw:
-- Tree/Graph structures: Use ellipses for nodes, lines/arrows for edges
-- Bar charts: Use rectangles with different heights
-- Geometric figures: Use rectangles, ellipses, lines
-- Circuit diagrams: Use symbols with lines connecting them
-- Venn diagrams: Use overlapping ellipses
-- Network diagrams: Use nodes and connecting lines
+Diagram Generation Rules:
+For MCQ/MSQ questions with diagrams:
+- If question text references "graph/diagram/figure/chart/circuit/tree below" → MUST generate diagram
+- If describing geometric shapes or spatial relationships → MUST generate diagram
+- If showing data/statistics → use bar chart or similar
+- If showing networks/connections → use nodes and lines
+
+Example tree structure:
+[{"x": 250, "y": 50, "type": "ellipse", "width": 40, "height": 40, "strokeColor": "#000000", "backgroundColor": "#e0f2fe", "id": "root"}, {"x": 260, "y": 90, "type": "line", "points": [[0, 0], [-60, 40]], "strokeColor": "#000000"}, {"x": 180, "y": 130, "type": "ellipse", "width": 40, "height": 40, "strokeColor": "#000000", "backgroundColor": "#e0f2fe"}]
+
+When diagram is used in options: Keep all options text on one line. Append diagram JSON at the end.
+When diagram is used in solution: Explain steps on one line. Append diagram JSON at the end to visualize the result.
 
 ${contextInfo}${memoryInfo}
 
@@ -827,19 +835,32 @@ CRITICAL LATEX/KATEX REQUIREMENTS:
 3. NEVER use malformed commands like \\backslashhat, \\ackslash, Δackslash, etc.
 4. Test: If $\\hat{\\beta}$ is correct, write it as $\\hat{\\beta}$ NOT as \\ackslashhat\\ackslashbeta
 
-CRITICAL EXCALIDRAW DIAGRAM REQUIREMENTS:
-When questions require diagrams, include Excalidraw JSON directly in question_statement, options, or solution:
+MANDATORY EXCALIDRAW DIAGRAM GENERATION:
+For EVERY question generated, determine if a diagram would help clarify it. If yes, include Excalidraw JSON directly in question_statement, options, or solution. This is NOT optional.
 
+When to include diagrams:
+- Geometric questions (shapes, angles, areas, volumes)
+- Graph/tree questions (connections, paths, relationships)
+- Circuit/network questions (connections, flow)
+- Data visualization questions (bar charts, comparisons)
+- Coordinate system questions (points, lines, functions)
+- Any question where "see diagram below" would be natural language
+
+Excalidraw JSON Format (EXACT - single line, no breaks):
 1. Format: [{"x": 100, "y": 100, "type": "rectangle", "width": 50, "height": 30, "strokeColor": "#000000", "backgroundColor": "#e0f2fe"}, ...]
-2. Types: "rectangle", "ellipse", "line", "arrow", "text"
-3. Properties: x, y, type, width (for rect/ellipse), height (for rect/ellipse), points (for line/arrow), text (for text), strokeColor, backgroundColor, strokeWidth, fontSize
-4. Examples:
-    - Tree node: {"x": 250, "y": 50, "type": "ellipse", "width": 40, "height": 40, "strokeColor": "#000000", "backgroundColor": "#e0f2fe"}
-    - Edge: {"x": 260, "y": 90, "type": "line", "points": [[0, 0], [-60, 40]], "strokeColor": "#000000"}
-    - Bar chart: {"x": 50, "y": 100, "type": "rectangle", "width": 40, "height": 100, "strokeColor": "#000000", "backgroundColor": "#3b82f6"}
-    - Label: {"x": 265, "y": 75, "text": "A", "type": "text", "fontSize": 16, "fontFamily": 1, "strokeColor": "#000000"}
-5. Insert diagram JSON in the text where it should appear
-6. Use diagrams when they make questions clearer: trees, graphs, circuits, geometric figures, bar charts
+2. Required properties for each element: x, y, type
+3. Type-specific properties:
+   - rectangle/ellipse: width, height, strokeColor, backgroundColor (optional strokeWidth)
+   - line/arrow: points (array of relative [dx,dy] coordinates), strokeColor (optional strokeWidth)
+   - text: text, fontSize, fontFamily (1=Arial, 2=Courier, 3=Georgia), strokeColor
+4. Colors: Use standard hex colors (#000000 for black, #3b82f6 for blue, #e0f2fe for light blue background)
+5. Example tree with 3 nodes:
+   [{"x": 250, "y": 50, "type": "ellipse", "width": 40, "height": 40, "strokeColor": "#000000", "backgroundColor": "#e0f2fe"}, {"x": 260, "y": 90, "type": "line", "points": [[0, 0], [-60, 40]], "strokeColor": "#000000"}, {"x": 180, "y": 130, "type": "ellipse", "width": 40, "height": 40, "strokeColor": "#000000", "backgroundColor": "#e0f2fe"}]
+
+Diagram Placement Rules:
+- In question_statement: Append diagram JSON at the end after question text
+- In options: Keep option text on one line, append diagram JSON at end
+- In solution: Keep solution explanation on one line, append diagram JSON to show result
 
 EXAM CONTEXT:
 - Exam: ${examName}
